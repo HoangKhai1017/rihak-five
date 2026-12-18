@@ -1,6 +1,6 @@
-const CACHE = 'rf-five-3.5.18-opt';
+const CACHE = 'rf-five-3.5.25-opt';
 const INDEX = new URL('index.html', self.registration.scope).href;
-const CORE_ASSETS = ["index.html", "css/styles.css?v=3.5.18", "js/01-body-data.js?v=3.5.18", "js/02-engine.js?v=3.5.18", "js/03-game.js?v=3.5.18", "js/04-fullscreen.js?v=3.5.18", "js/05-updater.js?v=3.5.18", "js/06-styles-preview.js?v=3.5.18", "js/07-online.js?v=3.5.18"];
+const CORE_ASSETS = ["index.html", "css/styles.css?v=3.5.25", "js/01-body-data.js?v=3.5.25", "js/02-engine.js?v=3.5.25", "js/03-game.js?v=3.5.25", "js/04-fullscreen.js?v=3.5.25", "js/05-updater.js?v=3.5.25", "js/06-styles-preview.js?v=3.5.25", "js/07-online.js?v=3.5.25"];
 const MUSIC_ASSETS = ["music/track1.mp3", "music/track2.mp3", "music/track3.mp3", "music/track4.mp3", "music/track5.mp3"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
