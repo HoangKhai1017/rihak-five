@@ -1,5 +1,5 @@
 (()=>{
-const current='3.5.18', base=new URL('./',location.href), key='rf_required_release';
+const current='3.5.25', base=new URL('./',location.href), key='rf_required_release';
 let required=null, checking=false, updating=false;
 function newer(a,b){if(!/^\d+\.\d+\.\d+$/.test(a))return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false}
 function block(v){required=v;try{localStorage.setItem(key,v)}catch(_){};let d=document.getElementById('rfReleaseGate');if(!d){d=document.createElement('dialog');d.id='rfReleaseGate';d.style.cssText='background:#14252e;color:white;border:1px solid #a9e844;border-radius:16px;padding:24px;width:min(460px,85vw);text-align:center;touch-action:auto;z-index:2147483647';d.innerHTML='<h2>CẬP NHẬT BẮT BUỘC</h2><p id="rfReleaseText"></p><p id="rfReleaseStatus">Vui lòng cập nhật để tiếp tục chơi.</p><button id="rfReleaseUpdate" style="background:#caff49;color:#14252e;padding:12px 24px;border-radius:8px;font-weight:bold">CẬP NHẬT NGAY</button>';document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.querySelector('button').onclick=update;d.showModal();document.activeElement?.blur();}d.querySelector('#rfReleaseText').textContent='Phiên bản '+current+' → '+v;}
