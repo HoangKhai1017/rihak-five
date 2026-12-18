@@ -971,6 +971,9 @@ jobs:
           g = Path('app/src/main/assets/js/03-game.js').read_text(encoding='utf-8')
           g = g.replace('rfBGAllowed=false', 'rfBGAllowed=true', 1)
           Path('app/src/main/assets/js/03-game.js').write_text(g, encoding='utf-8')
+          ver = __import__('json').loads(Path('version.json').read_text(encoding='utf-8'))['version']
+          with open(__import__('os').environ['GITHUB_ENV'], 'a', encoding='utf-8') as f:
+              f.write(f"RF_VERSION={ver}\n")
           PYTHON
       - name: Sign and build
         env:
