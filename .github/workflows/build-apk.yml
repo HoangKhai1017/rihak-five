@@ -972,3 +972,32 @@ jobs:
           g = g.replace('rfBGAllowed=false', 'rfBGAllowed=true', 1)
           Path('app/src/main/assets/js/03-game.js').write_text(g, encoding='utf-8')
           PYTHON
+      - name: Sign and build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.p12
+          trap 'rm -f release.p12' EXIT
+          gradle --no-daemon :app:assembleRelease
+          mkdir -p output
+          cp app/build/outputs/apk/release/app-release.apk "output/RIHAK_FIVE_V${RF_VERSION}.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "output/RIHAK_FIVE_V${RF_VERSION}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RIHAK-FIVE-APK
+          path: output/*.apk
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-v${RF_VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" output/*.apk --clobber
+          else
+            gh release create "$tag" output/*.apk --title "RIHAK FIVE V${RF_VERSION}" --notes "Signed Android release"
+          fi
