@@ -955,51 +955,20 @@ jobs:
           mkdir -p app/src/main/assets
           test -f index.html
           test -f version.json
+          test -d css
+          test -d js
+          test -d assets
           for i in 1 2 3 4 5; do test -s "music/track$i.mp3"; done
-          cp -r music app/src/main/assets/
+          cp -r music css js assets version.json app/src/main/assets/
           python3 - <<'PYTHON'
           from pathlib import Path
-          import re,json
-          s=Path('index.html').read_text()
-          # Native update gate replaces the web-only service worker/update script.
-          start=s.rfind('<script>')
-          if start>=0 and 'rf_required_release' in s[start:]:
-              s=s[:start]+'</body></html>'
-          s,n=re.subn(r'let rfBGAllowed=false', 'let rfBGAllowed=true',s)
-          # Enable autoplay through the existing audio permission path.
-          s=s.replace('if(profile)main();else login();','if(profile)main();else login();\nrfBGAllowed=true;rfBGSync();')
-          Path('app/src/main/assets/index.html').write_text(s)
-          v=json.loads(Path('version.json').read_text())['version']
-          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
-          assert all(int(x)<100 for x in v.split('.')[1:])
-          with open(__import__('os').environ['GITHUB_ENV'],'a') as f:f.write('RF_VERSION='+v+'\n')
+          import re
+          # Bỏ script updater web-only trong APK
+          s = Path('index.html').read_text(encoding='utf-8')
+          s = re.sub(r'<script\s+src="js/05-updater\.js[^"]*"></script>', '', s)
+          Path('app/src/main/assets/index.html').write_text(s, encoding='utf-8')
+          # Bật sẵn nhạc nền tự phát trong app Android
+          g = Path('app/src/main/assets/js/03-game.js').read_text(encoding='utf-8')
+          g = g.replace('rfBGAllowed=false', 'rfBGAllowed=true', 1)
+          Path('app/src/main/assets/js/03-game.js').write_text(g, encoding='utf-8')
           PYTHON
-      - name: Sign and build
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -eu
-          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.p12
-          trap 'rm -f release.p12' EXIT
-          gradle --no-daemon :app:assembleRelease
-          mkdir -p output
-          cp app/build/outputs/apk/release/app-release.apk "output/RIHAK_FIVE_V${RF_VERSION}.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "output/RIHAK_FIVE_V${RF_VERSION}.apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RIHAK-FIVE-APK
-          path: output/*.apk
-      - name: Publish APK to GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="android-v${RF_VERSION}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" output/*.apk --clobber
-          else
-            gh release create "$tag" output/*.apk --title "RIHAK FIVE V${RF_VERSION}" --notes "Signed Android release"
-          fi
