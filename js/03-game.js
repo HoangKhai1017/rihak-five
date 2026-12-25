@@ -390,7 +390,7 @@ function btn(t,act,cl=''){return `<button class="${cl}" data-act="${act}">${t}${
 function rfRefreshBadges(){if(!profile)return;RF.querySelectorAll('button[data-act] .rfbadge').forEach(e=>{let n=rfBadgeCount(e.parentElement.dataset.act);if(e.children.length!==n)e.innerHTML='<i></i>'.repeat(n)})}
 
 function layout(title,body){if(screen!=='team')rfSquadDrawer="";RF.style.removeProperty("--lucky-bg");RF.hidden=false;RF.dataset.screen=screen;RF.innerHTML=`<header>${screen==='main'?btn('<span>Hồ sơ</span><small>'+esc(profile.name)+'</small>','playerprofile','rf-profile-button'):btn('‹','back')}<b>${title}</b><span style="color:#ff547a">${token("exchange",profile.exchange||0)}</span><span style="color:#f8cf50">${token("coin",profile.coin)}</span><span style="background:linear-gradient(90deg,#6ef7ec,#ffa6cf);-webkit-background-clip:text;background-clip:text;color:transparent">${token("rf",profile.money)}</span></header><main>${body}</main>`}
-// === Rank Division AI (v3.5.89) ===
+// === Rank Division AI (v3.5.90) ===
 const RF_RANKS=[
   {id:'bronze_1',img:'assets/ranks/bronze_1.webp',min:0,diff:0,w:30,d:10,l:0},
   {id:'bronze_2',img:'assets/ranks/bronze_2.webp',min:100,diff:0,w:30,d:10,l:0},
@@ -1125,7 +1125,7 @@ const epRandStandard=epRandStdCandidates.slice(0,90);
 if(epRandStandard.length<90){const u=new Set([...epRandCandidates.slice(0,6),...epRandStandard]);for(const id of Array.from({length:RFDB.length},(_,i)=>i).filter(i=>!u.has(i)).sort((a,b)=>data(b,boxBase()).ov-data(a,boxBase()).ov)){if(epRandStandard.length>=90)break;epRandStandard.push(id)}}
 const epRandPool=[...epRandSpecial,...epRandHighlights,...epRandStandard].sort((a,b)=>(RFCARDS[b].rarityRank||0)-(RFCARDS[a].rarityRank||0)||RFCARDS[b].ovr-RFCARDS[a].ovr);
 
-// --- FLASHBACK MOMENTS – VOL. 1 (v3.5.89) ---
+// --- FLASHBACK MOMENTS – VOL. 1 (v3.5.90) ---
 const fb1Start=Date.parse('2026-12-25T14:00:00+07:00'),fb1End=Date.parse('2027-01-01T23:00:00+07:00');
 function fb1Active(now=Date.now()){return now<fb1End&&(now>=fb1Start||rfIsAdmin());}
 const fb1BaleId=RFDB.length+660;
@@ -1210,7 +1210,7 @@ registerVariant(fb1KanekiId,identityKey(RFDB.length+603),{
 });
 const fb1Special=[fb1NeymarId,fb1BaleId,fb1ToureId,fb1RuiCostaId,fb1VaraneId,fb1BaoPhucId,fb1KanekiId];
 
-// --- RANKING REWARD: FLASHBACK TUẤN ANH (v3.5.89) ---
+// --- RANKING REWARD: FLASHBACK TUẤN ANH (v3.5.90) ---
 const fbTuanAnhId=RFDB.length+680;
 registerVariant(fbTuanAnhId,taPid,{
   type:"FlashBack",rarityRank:3,positions:["PIVOT"],ovr:103,maxLevel:69,exactLevel:true,baseStats:true,
@@ -1363,9 +1363,10 @@ function luckyGo(){if(rfSpinBusy)return;let e=rfLuckyActive().find(x=>x.id===rfS
 function store(){screen='store';layout('Cửa hàng',`<div class="storetiles rfStoreRow">${btn('QUAY BOX','boxes','accent')}${btn('LUCKY SPIN','lucky')}${btn('STANDARD PLAYERS','standard')}${btn('RF SHOP','rfshop')}${btn('TRAO ĐỔI','exchange')}</div>`)}
 let exPick=new Set();
 function exEligible(id){return !!profile.owned[id]&&![...profile.line,...profile.bench].includes(id)&&data(id).ov>94;}
-function exPackPool(){const seen=new Set();return Object.keys(RFCARDS).map(Number).filter(id=>{const c=RFCARDS[id];if(!c||c.sourceCard!==undefined||rfTemplate(id)!==id)return false;const ov=Number(c.ovr);if(!Number.isFinite(ov)||ov<95||ov>103)return false;const key=[c.playerId??id,c.type||'',ov,c.portrait||'',c.playstyle||'',(c.positions||[]).join(',')].join('|');if(seen.has(key))return false;seen.add(key);return true;}).sort((a,b)=>(RFCARDS[b].ovr-RFCARDS[a].ovr)||(RFCARDS[b].rarityRank||0)-(RFCARDS[a].rarityRank||0)||a-b);}
-function exShop(){screen='exchange';exPick.clear();layout('Trao Đổi',`<div class="storetiles rfExShopGrid"><section class="pack">${card(hkSpinId,boxBase())}${btn('Showtime Hoàng Khải','exopen','accent')}</section><section class="pack rfExPackCard"><img class="rfExPackImg" src="assets/pack_95_103.webp?v=3.5.89" alt="Gói 95 - 103">${btn('Gói 95 - 103 · 5.300','expackopen','accent')}</section></div>`)}
-function exPackView(){screen='expackdetail';const pool=exPackPool(),bal=profile.exchange||0,ready=bal>=5300&&pool.length>0;layout('Trao Đổi · Gói 95 - 103',`<div class="rfExPackDetail"><img class="rfExPackImgLg" src="assets/pack_95_103.webp?v=3.5.89" alt="Gói 95 - 103"><section class="pack rfExPackInfo"><h3>Gói Cầu Thủ 95 - 103</h3><p>Mở ngẫu nhiên <b>1 thẻ</b> có OVR max từ <b>95 đến 103</b>. Không giới hạn thời gian · Có tỉ lệ trùng.</p><p class="rfExPackPoolNote">Tổng cộng: <b>${pool.length}</b> cầu thủ trong gói</p><div class="rfExPackBal">${token('exchange',bal)} <span>/ 5.300</span></div><div class="rfExPackActs">${btn('Xem tất cả','expackall')}${ready?btn('ĐỔI · 5.300','expackbuy','accent'):'<button disabled>ĐỔI · 5.300</button>'}</div></section></div>`)}
+const EX_PACK_FROZEN_IDS=[22051,21821,22101,21943,22086,21822,21932,21942,21944,22087,21428,22052,21922,21933,21722,22054,21430,21923,22021,22022,22026,22073,21621,21723,21424,21425,22023,22027,22072,22075,22121,21522,21523,21429,22024,22029,22030,22071,21426,21833,21525,21528];
+function exPackPool(){return EX_PACK_FROZEN_IDS.filter(id=>!!RFCARDS[id]);}
+function exShop(){screen='exchange';exPick.clear();layout('Trao Đổi',`<div class="storetiles rfExShopGrid"><section class="pack">${card(hkSpinId,boxBase())}${btn('Showtime Hoàng Khải','exopen','accent')}</section><section class="pack rfExPackCard"><img class="rfExPackImg" src="assets/pack_95_103.webp?v=3.5.90" alt="Gói 95 - 103">${btn('Gói 95 - 103 · 5.300','expackopen','accent')}</section></div>`)}
+function exPackView(){screen='expackdetail';const pool=exPackPool(),bal=profile.exchange||0,ready=bal>=5300&&pool.length>0;layout('Trao Đổi · Gói 95 - 103',`<div class="rfExPackDetail"><img class="rfExPackImgLg" src="assets/pack_95_103.webp?v=3.5.90" alt="Gói 95 - 103"><section class="pack rfExPackInfo"><h3>Gói Cầu Thủ 95 - 103</h3><p>Mở ngẫu nhiên <b>1 thẻ</b> có OVR max từ <b>95 đến 103</b>. Không giới hạn thời gian · Có tỉ lệ trùng.</p><p class="rfExPackPoolNote">Tổng cộng: <b>${pool.length}</b> cầu thủ trong gói</p><div class="rfExPackBal">${token('exchange',bal)} <span>/ 5.300</span></div><div class="rfExPackActs">${btn('Xem tất cả','expackall')}${ready?btn('ĐỔI · 5.300','expackbuy','accent'):'<button disabled>ĐỔI · 5.300</button>'}</div></section></div>`)}
 function exPackAll(){screen='expackall';const pool=exPackPool();layout('Gói 95 - 103 · '+pool.length+' cầu thủ',`<div class="cards">${pool.map(id=>`<div>${card(id,boxBase())}<small>MAX ${RFCARDS[id].ovr}</small></div>`).join('')}</div>`)}
 function exPackBuy(){const pool=exPackPool();if((profile.exchange||0)<5300||!pool.length){gameAsk('Không đủ token trao đổi (cần 5.300)',()=>{},undefined,true);return;}gameAsk('Dùng 5.300 token trao đổi để mở 1 thẻ ngẫu nhiên (95 - 103)?',()=>{const p2=exPackPool();if((profile.exchange||0)<5300||!p2.length)return;profile.exchange-=5300;const pick=p2[Math.floor(Math.random()*p2.length)];const got=rfAcquire(pick);save();rfExPackReveal=true;rfSpinReveal=false;testDraw=false;drawnNow=[got];startReveal(got);},()=>{},false,'packConfirm')}
 function exOpen(){screen='exdetail';for(const id of exPick)if(!exEligible(id))exPick.delete(id);let ready=exPick.size===3&&(profile.exchange||0)>=3420;layout('Trao Đổi · Hoàng Khải',`<div style="display:flex;justify-content:center;gap:20px;align-items:center">${card(hkSpinId,boxBase())}<section class="pack" style="flex:1"><h3>Thẻ OVR trên 94 · ${exPick.size}/3</h3><div style="display:flex;gap:8px">${Array.from({length:3},(_,i)=>{let id=[...exPick][i];return id===undefined?btn('+','expick'):btn(record(id)[0]+' ×','exremove:'+id)}).join('')}</div>${btn('Chọn thẻ','expick')}</section><section class="pack" style="flex:1"><h3>Xu trao đổi</h3>${token('exchange',profile.exchange||0)} / 3.420</section></div><div style="text-align:center;margin:12px">${ready?btn('TRAO ĐỔI','exconfirm','accent'):'<button disabled>TRAO ĐỔI</button>'}</div>`)}
