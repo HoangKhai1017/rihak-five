@@ -523,3 +523,160 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 /* rf-v3551-luckycd */
 .rfLuckyNavCd{display:block;font-size:.72em;opacity:.82;font-weight:600;margin-top:2px;color:#52ede2}
 .rfLuckyFootCd{font-size:clamp(11px,2vh,13px);font-weight:800;color:#52ede2;margin-right:auto;white-space:nowrap}
+
+/* rf-v3556-cardlock: Pixel-identical SVG overlay + pure % 2x2 skills (100% immune to Android min-font-size) */
+.rfcard{position:relative!important;aspect-ratio:10/11!important;box-sizing:border-box!important;line-height:1!important;}
+.rfcard .rfcard-meta{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important;z-index:6!important;overflow:visible!important;}
+.rfcard .ov[data-rf-three]{font-size:15cqw!important;top:14.2%!important;}
+.rfcard .rfskills{position:absolute!important;left:32.7%!important;right:auto!important;top:36.8%!important;bottom:auto!important;width:19%!important;height:15.8%!important;margin:0!important;padding:0!important;transform:translateX(-50%)!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:3%!important;place-items:center!important;z-index:8!important;pointer-events:none!important;}
+.rfcard .rfskills:empty{display:none!important;}
+.rfcard .rfskills img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;margin:0!important;padding:0!important;}
+
+/* rf-v3559-rankai */
+#rf .rfRankHubBtn{border-color:#52ede2!important}
+#rf .rfRankScreen{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1vh 2vw;box-sizing:border-box;overflow:auto}
+#rf .rfRankCenter{width:min(460px,88vw);display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.9vh,13px);text-align:center;background:rgba(12,13,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:clamp(12px,2.6vh,22px) clamp(16px,3vw,26px);box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+#rf .rfRankBadgeWrap{display:grid;place-items:center;min-height:clamp(120px,36vh,215px)}
+#rf .rfRankBadgeLg{height:clamp(120px,36vh,215px);width:auto;max-width:60vw;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.65))}
+#rf .rfRankBarWrap{width:100%;max-width:340px}
+#rf .rfRankBar{height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+#rf .rfRankBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#52ede2,#ff92c2)}
+#rf .rfRankBarMeta{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:clamp(11px,2.1vh,14px);color:#fff}
+#rf .rfRankShield{color:#52ede2;font-weight:800}
+#rf .rfRankStats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;box-sizing:border-box;font-size:clamp(11px,2.1vh,14px);color:#d7d7e0;background:rgba(255,255,255,.06);padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14)}
+#rf .rfRankStats b{color:#fff}
+#rf .rfRankActs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+#rf .rfRankActs button{flex:1;min-width:128px;padding:clamp(8px,1.8vh,12px) 16px}
+#rf .rfRankRewards{width:min(620px,92vw);display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(12,13,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 46px rgba(0,0,0,.55)}
+#rf .rfRankRwRow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}
+#rf .rfRankRwRow img{width:46px;height:46px;object-fit:contain;flex:none}
+#rf .rfRankRwRow>div{flex:1;display:flex;flex-direction:column;min-width:0}
+#rf .rfRankRwRow small{opacity:.78;font-size:.82em}
+.rfRankPost{display:inline-flex;align-items:center;gap:10px;margin:6px auto;padding:6px 12px;border-radius:10px;background:rgba(16,16,22,.82);border:1px solid rgba(82,237,226,.55)}
+.rfRankPost img{width:42px;height:42px;object-fit:contain}
+.rfRankPost>div{display:flex;flex-direction:column;text-align:left}
+.rfRankPost small{opacity:.85;font-size:.85em}
+
+/* Rank-Up 360° 3D Flip Celebration (semi-dark backdrop, escalating tiers, Elexandrite Max finale) */
+#rfRankPromo{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:rgba(6,7,14,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .28s ease;cursor:pointer;overflow:hidden;touch-action:none}
+#rfRankPromo.play{opacity:1}
+#rfRankPromo.out{opacity:0;transition:opacity .32s ease}
+#rfRankPromo .rfPromoStage{position:relative;width:100%;height:100%;display:grid;place-items:center;perspective:1200px}
+#rfRankPromo .rfPromoCard{position:relative;width:clamp(190px,46vh,310px);height:clamp(190px,46vh,310px);transform-style:preserve-3d;z-index:5}
+#rfRankPromo.play .rfPromoCard{animation:rfPromoFlip 1.45s cubic-bezier(.22,.88,.32,1.06) forwards}
+#rfRankPromo.max.play .rfPromoCard{animation:rfPromoFlipMax 1.85s cubic-bezier(.2,.92,.28,1.08) forwards}
+#rfRankPromo .rfPromoFace{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 0 22px var(--c1)) drop-shadow(0 14px 28px rgba(0,0,0,.7))}
+#rfRankPromo .rfPromoFace.back{transform:rotateY(180deg);filter:drop-shadow(0 0 34px var(--c2)) drop-shadow(0 0 64px var(--c1)) drop-shadow(0 14px 32px rgba(0,0,0,.75))}
+#rfRankPromo.max .rfPromoFace.back{filter:drop-shadow(0 0 42px #ffd700) drop-shadow(0 0 85px #52ede2) drop-shadow(0 0 110px #ff4ecd)}
+#rfRankPromo .rfPromoRays{position:absolute;width:min(88vmin,640px);height:min(88vmin,640px);border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 14deg,var(--c1) 14deg 20deg,transparent 20deg 30deg);opacity:0;z-index:1;mask-image:radial-gradient(circle,#000 18%,transparent 68%);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);pointer-events:none}
+#rfRankPromo.swapped .rfPromoRays{animation:rfPromoSpin 7s linear infinite,rfPromoRayIn .5s ease forwards}
+#rfRankPromo .rfPromoRays2{background:repeating-conic-gradient(from 15deg,transparent 0deg 10deg,#ffd700 10deg 15deg,transparent 15deg 24deg);width:min(105vmin,780px);height:min(105vmin,780px);z-index:1}
+#rfRankPromo.swapped .rfPromoRays2{animation:rfPromoSpinRev 5.2s linear infinite,rfPromoRayInMax .6s ease forwards}
+#rfRankPromo .rfPromoAurora{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 50%,rgba(255,78,205,.38),rgba(82,237,226,.28) 32%,rgba(255,215,0,.22) 52%,transparent 72%);opacity:0;z-index:0;pointer-events:none}
+#rfRankPromo.swapped .rfPromoAurora{animation:rfPromoAurora 2.6s ease-in-out infinite}
+#rfRankPromo .rfPromoRing{position:absolute;border-radius:50%;border:3px solid var(--c2);box-shadow:0 0 24px var(--c1),inset 0 0 18px var(--c1);width:120px;height:120px;opacity:0;z-index:3;pointer-events:none}
+#rfRankPromo.swapped .rfPromoRing.r1{animation:rfPromoRing .95s ease-out forwards}
+#rfRankPromo.swapped .rfPromoRing.r2{animation:rfPromoRing 1.25s .14s ease-out forwards;border-color:var(--c1)}
+#rfRankPromo.swapped .rfPromoRing.r3{animation:rfPromoRing 1.45s .28s ease-out forwards;border-color:var(--c3)}
+#rfRankPromo .rfPromoSparks{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
+#rfRankPromo .rfPspark{position:absolute;width:var(--sz);height:var(--sz);border-radius:50%;background:var(--col);box-shadow:0 0 12px var(--col),0 0 22px var(--col);opacity:0;transform:rotate(var(--ang)) translateX(0)}
+#rfRankPromo.swapped .rfPspark{animation:rfPromoSpark 1.15s var(--dl) cubic-bezier(.16,.84,.36,1) forwards}
+#rfRankPromo.max .rfPspark{border-radius:2px;box-shadow:0 0 16px var(--col),0 0 30px #fff}
+#rfRankPromo .rfPromoHint{position:absolute;bottom:6%;font:700 clamp(11px,2.1vh,14px)/1 system-ui,sans-serif;color:rgba(255,255,255,.72);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+@keyframes rfPromoFlip{0%{transform:scale(.82) rotateY(0deg)}42%{transform:scale(1.06) rotateY(150deg)}62%{transform:scale(1.22) rotateY(360deg)}78%{transform:scale(1.12) rotateY(540deg)}100%{transform:scale(1.06) rotateY(540deg)}}
+@keyframes rfPromoFlipMax{0%{transform:scale(.76) rotateY(0deg)}38%{transform:scale(1.12) rotateY(220deg)}64%{transform:scale(1.32) rotateY(540deg)}80%{transform:scale(1.18) rotateY(540deg)}90%{transform:scale(1.25) rotateY(540deg)}100%{transform:scale(1.16) rotateY(540deg)}}
+@keyframes rfPromoRayIn{from{opacity:0;transform:scale(.5)}to{opacity:.42;transform:scale(1)}}
+@keyframes rfPromoRayInMax{from{opacity:0;transform:scale(.4)}to{opacity:.58;transform:scale(1.08)}}
+@keyframes rfPromoSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rfPromoSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes rfPromoAurora{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.95;transform:scale(1.14)}}
+@keyframes rfPromoRing{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(5.2)}}
+@keyframes rfPromoSpark{0%{opacity:1;transform:rotate(var(--ang)) translateX(20px) scale(1.2)}100%{opacity:0;transform:rotate(var(--ang)) translateX(var(--dist)) scale(.2)}}
+
+/* rf-v3560-profilerank */
+#rf .rfProfileWrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;padding:1vh 1vw}
+#rf .rfProfileRanks{display:flex;gap:12px;flex:1 1 280px;max-width:440px}
+#rf .rfProfileRankBox{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(12,13,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 10px;text-align:center}
+#rf .rfProfileRankBox small{color:#52ede2;font-weight:800;font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
+#rf .rfProfileRankBox img{width:min(115px,24vh);height:min(115px,24vh);object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+#rf .rfProfileRankBox b{color:#fff;font-size:.92em}
+#rf .rfProfileEdit{flex:1 1 260px;max-width:420px;background:rgba(12,13,18,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px}
+#rf .rfRankSeasonNote{font-size:clamp(10px,1.9vh,13px);font-weight:800;color:#52ede2;background:rgba(82,237,226,.12);border:1px solid rgba(82,237,226,.45);border-radius:999px;padding:3px 12px}
+
+#rf .rfRankMyPos{font-size:.82em;color:#52ede2;font-weight:700}
+#rf .rfRankBoard{width:min(98vw,1080px);height:calc(100% - 4px);max-height:99%;display:flex;flex-direction:column;gap:6px;padding:8px 12px;background:rgba(12,13,18,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:14px;box-shadow:0 18px 46px rgba(0,0,0,.55);box-sizing:border-box}
+#rf .rfRankLbHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 4px;flex:none}
+#rf .rfRankLbHead b{color:#52ede2;font-size:clamp(14px,3.2vh,19px);letter-spacing:.3px}
+#rf .rfRankLbHead small{opacity:.88;font-size:clamp(12px,2.4vh,15px);font-weight:600}
+#rf .rfRankRecent{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 3px;scrollbar-width:none;flex:none}
+#rf .rfRankRecent::-webkit-scrollbar{display:none}
+#rf .rfRankRecChip{white-space:nowrap;font-size:clamp(11px,2.3vh,13px);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e4e4ee}
+#rf .rfRankRecChip.me{border-color:rgba(82,237,226,.75);background:rgba(82,237,226,.16);color:#fff}
+#rf .rfRankRecChip b{color:#fff}
+#rf .rfRankLbList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+#rf .rfRankLbRow{display:flex;align-items:center;gap:clamp(8px,1.5vw,16px);padding:clamp(4px,1vh,7px) clamp(10px,1.8vw,16px);border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+#rf .rfRankLbRow.me{background:linear-gradient(90deg,rgba(82,237,226,.24),rgba(255,146,194,.2));border-color:rgba(82,237,226,.9);box-shadow:0 0 14px rgba(82,237,226,.28)}
+#rf .rfRankPos{width:clamp(42px,6.5vw,60px);flex:none;font-weight:900;font-size:clamp(16px,4vh,25px);color:#c8c8d8;font-variant-numeric:tabular-nums}
+#rf .rfRankPos.top1{color:#ffd700}
+#rf .rfRankPos.top2{color:#e0e7ff}
+#rf .rfRankPos.top3{color:#f2a266}
+#rf .rfRankLbRow img{width:clamp(50px,11.8vh,68px);height:clamp(50px,11.8vh,68px);object-fit:contain;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+#rf .rfRankLbName{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#rf .rfRankLbName b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;font-size:clamp(16px,3.9vh,23px);line-height:1.12}
+#rf .rfRankLbName em{font-style:normal;color:#52ede2;font-size:.82em}
+#rf .rfRankLbName small{display:flex;align-items:center;gap:8px;opacity:.92;font-size:clamp(11px,2.5vh,14px)}
+#rf .rfRankDiffTag{padding:2px 9px;border-radius:7px;font-weight:800;font-size:clamp(11px,2.4vh,14px);letter-spacing:.2px}
+#rf .rfRankDiffTag.d0{background:rgba(120,220,160,.22);color:#7fe6a8}
+#rf .rfRankDiffTag.d1{background:rgba(82,237,226,.22);color:#52ede2}
+#rf .rfRankDiffTag.d2{background:rgba(255,190,92,.24);color:#ffbe5c}
+#rf .rfRankDiffTag.d3{background:rgba(255,100,150,.26);color:#ff78a8}
+#rf .rfRankForm{display:inline-flex;gap:5px;align-items:center}
+#rf .rfRankForm i{width:clamp(8px,2vh,11px);height:clamp(8px,2vh,11px);border-radius:50%;display:inline-block}
+#rf .rfRankForm i.f-W{background:#4be884}
+#rf .rfRankForm i.f-D{background:#ffd166}
+#rf .rfRankForm i.f-L{background:#ff5c7c}
+#rf .rfRankLbWdl{font-size:clamp(14px,3.3vh,20px);color:#dddde8;font-weight:700;white-space:nowrap;min-width:clamp(62px,10vw,92px);text-align:center;font-variant-numeric:tabular-nums}
+#rf .rfRankLbRp{min-width:clamp(66px,11vw,96px);text-align:right;color:#fff;font-size:clamp(18px,4.4vh,28px);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#rf .rfRankBoard .rfRankActs{flex:none;gap:8px}
+#rf .rfRankBoard .rfRankActs button{padding:clamp(6px,1.4vh,9px) 14px;font-size:clamp(13px,2.8vh,17px);font-weight:800}
+
+.rfcard.epic.flashback{background-image:url("../assets/frame_flashback.webp")!important;color:#fff!important}
+.rfcard.epic.christmas{background-image:url("../assets/christmas2026_card.webp")!important;color:#fff!important}
+#rf .boxpanel.epicbox.xm26Box{background:url("../assets/christmas2026_banner.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#rf .boxpanel.epicbox.xm26Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+#rf .boxpanel.epicbox.fb1Box{background:url("../assets/bg_flashback_vol1.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#rf .boxpanel.epicbox.fb1Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+.rfcard:not(.standard):not(.highlight)::before{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background-image:linear-gradient(135deg,rgba(255,255,255,0) 41%,rgba(255,255,255,.26) 47%,rgba(255,255,255,.46) 50%,rgba(255,255,255,.26) 53%,rgba(255,255,255,0) 59%);background-size:280% 280%;background-repeat:no-repeat;background-position:-20% -20%;animation:rfCardSheen 3.6s ease-in-out infinite;mix-blend-mode:screen;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.rfcard.epic.flashback::before{-webkit-mask-image:url("../assets/frame_flashback.webp");mask-image:url("../assets/frame_flashback.webp")}
+.rfcard.epic.christmas::before{-webkit-mask-image:url("../assets/christmas2026_card.webp");mask-image:url("../assets/christmas2026_card.webp")}
+.rfcard.epic.bigtime::before{-webkit-mask-image:url("../assets/img_021.webp");mask-image:url("../assets/img_021.webp")}
+.rfcard.epic.showtime::before{-webkit-mask-image:url("../assets/img_018.webp");mask-image:url("../assets/img_018.webp")}
+.rfcard.epic:not(.bigtime):not(.showtime):not(.flashback):not(.christmas)::before{-webkit-mask-image:url("../assets/img_005.webp");mask-image:url("../assets/img_005.webp")}
+.rfcard.trending.potwcard.outstanding::before{-webkit-mask-image:url("../assets/out_card.webp");mask-image:url("../assets/out_card.webp")}
+.rfcard.trending.potwcard:not(.outstanding)::before{-webkit-mask-image:url("../assets/img_007.webp");mask-image:url("../assets/img_007.webp")}
+@keyframes rfCardSheen{0%{background-position:-15% -15%;opacity:0}12%{opacity:.85}55%{background-position:115% 115%;opacity:.85}68%,100%{background-position:115% 115%;opacity:0}}
+
+/* --- SQUAD CHEMISTRY (v3.5.77) --- */
+#rf .rfChemLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#rf .rfChemLines line{stroke:#1c7c44;stroke-width:0.52;stroke-linecap:round;opacity:.82}
+#rf .rfChemLines line.chem2{stroke:#22ff7a;stroke-width:0.68;will-change:opacity;animation:rfChemPulse 2.4s ease-in-out infinite}
+@keyframes rfChemPulse{0%,100%{opacity:.38}50%{opacity:1}}
+#rf .rfChemWrap{position:absolute;top:calc(2% + clamp(54px,13.5vh,78px));left:2%;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:auto}
+#rf .rfChemBtn{background:#122922ee!important;border:1.5px solid #22ff7aaa!important;color:#86efac!important;font-size:clamp(11px,2.5vh,17px)!important;font-weight:800!important;letter-spacing:.03em;padding:clamp(7px,1.5vh,11px) clamp(12px,1.8vw,18px)!important;border-radius:8px!important;white-space:nowrap}
+#rf .rfChemBtn.active{border-color:#22ff7a!important;box-shadow:0 0 10px #22ff7a66}
+#rf .rfChemDrop{min-width:136px;min-height:22px;background:#0d1c18f0;border:1.5px solid #22ff7a88;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 16px #0009}
+#rf .rfChemDrop span{font-size:clamp(10px,2.1vh,15px);font-weight:800;color:#4ade80;white-space:nowrap}
+#rf .rfChemBadge{position:absolute;left:16%;top:19%;transform:translateX(-100%);z-index:5;font:900 clamp(11px,2.6vh,18px)/1 system-ui,-apple-system,Arial,sans-serif;color:#22ff7a;text-shadow:0 0 4px #04210f,0 1px 3px #000,1px 0 #04210f,-1px 0 #04210f,0 -1px #04210f;pointer-events:none;white-space:nowrap}
+#rf .rfslot .rfcard{overflow:visible!important}
+
+/* --- INTRO & TITLE SCREEN (v3.5.87) --- */
+#rfIntro{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#rfIntro .rfIntroBrand{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-family:inherit;font-size:clamp(22px,5vw,44px);font-weight:800;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;opacity:0;transition:opacity .55s ease;will-change:opacity;pointer-events:none}
+#rfIntro .rfIntroBrand.show{opacity:1}
+#rfIntro .rfIntroTitle{position:absolute;inset:0;background-color:#000;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .65s ease;will-change:opacity;pointer-events:none}
+#rfIntro .rfIntroTitle.show{opacity:1;pointer-events:auto}
+#rfIntro .rfIntroPress{position:absolute;left:71%;bottom:clamp(20px,8vh,56px);transform:translateX(-50%);background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:10px 18px;margin:0;color:#fff;font-family:inherit;font-size:clamp(12px,2.2vh,16px);font-weight:700;letter-spacing:.26em;padding-left:calc(18px + .26em);text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.75);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;will-change:opacity;animation:rfPressPulse 2.4s ease-in-out infinite}
+@media (orientation:portrait){#rfIntro .rfIntroPress{left:50%;bottom:clamp(34px,9vh,72px)}}
+@keyframes rfPressPulse{0%,100%{opacity:.28}50%{opacity:1}}
+#rfIntro .rfIntroBlack{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .48s ease;will-change:opacity;pointer-events:none}
+#rfIntro .rfIntroBlack.show{opacity:1;pointer-events:auto}
