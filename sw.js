@@ -1,6 +1,6 @@
-const CACHE = 'rf-five-3.5.53-opt';
+const CACHE = 'rf-five-3.5.89-opt';
 const INDEX = new URL('index.html', self.registration.scope).href;
-const CORE_ASSETS = ["index.html", "css/styles.css?v=3.5.53", "js/01-body-data.js?v=3.5.53", "js/02-engine.js?v=3.5.53", "js/03-game.js?v=3.5.53", "js/04-fullscreen.js?v=3.5.53", "js/05-updater.js?v=3.5.53", "js/06-styles-preview.js?v=3.5.53", "js/07-online.js?v=3.5.53", "assets/skills/super_sub.png?v=3.5.53", "assets/skills/airline_heading.png?v=3.5.53", "assets/skills/tackling_machine.png?v=3.5.53", "assets/skills/long_handling.png?v=3.5.53", "assets/skills/smart_running.png?v=3.5.53"];
+const CORE_ASSETS = ["index.html", "css/styles.css?v=3.5.89", "js/01-body-data.js?v=3.5.89", "js/02-engine.js?v=3.5.89", "js/03-game.js?v=3.5.89", "js/04-fullscreen.js?v=3.5.89", "js/05-updater.js?v=3.5.89", "js/06-styles-preview.js?v=3.5.89", "js/07-online.js?v=3.5.89", "js/08-intro.js?v=3.5.89", "assets/title_screen.webp?v=3.5.89", "assets/skills/super_sub.png?v=3.5.89", "assets/skills/airline_heading.png?v=3.5.89", "assets/skills/tackling_machine.png?v=3.5.89", "assets/skills/long_handling.png?v=3.5.89", "assets/skills/smart_running.png?v=3.5.89"];
 const MUSIC_ASSETS = ["music/track1.mp3", "music/track2.mp3", "music/track3.mp3", "music/track4.mp3", "music/track5.mp3", "music/track6.mp3", "music/track7.mp3"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
