@@ -137,8 +137,8 @@ class Match{
     }return best||{x:clamp(x,-17,17)*s,z:clamp(z,-10,10)};
   }
   constructor(event=()=>{}){this.event=event;this.difficulty=0;this.reset();}
-  get bot(){return [{reaction:3.2,skill:.12,risk:.025,error:2.8},{reaction:1.5,skill:.36,risk:.14,error:1.45},{reaction:.9,skill:.55,risk:.30,error:.9},{reaction:.43,skill:.67,risk:.43,error:.38}][this.difficulty]||{reaction:1,skill:.48,risk:.25,error:1};}
-  reset(){this.celebration=null;this.history=[];this.periodPending=false;this.skillActive=null;this.advantage=null;this.score=[0,0];this.scorers=[];this.halfDone=false;this.left=300;this.ended=false;this.stats={shots:[0,0],shotsOnTarget:[0,0],passes:[0,0],passesCompleted:[0,0],saves:[0,0],steals:[0,0],slides:[0,0],fouls:[0,0],possTime:[0,0]};this.pStats={};this.matchYellows=new Map();this.autoPlayer=false;this.t=0;this.rfUsedSuperSub=new Set();this.rfLastLostAt=[-99,-99];this.kickoff(0);}
+  get bot(){return [{reaction:3.2,skill:.12,risk:.025,error:2.8},{reaction:1.5,skill:.36,risk:.14,error:1.45},{reaction:.9,skill:.55,risk:.30,error:.9},{reaction:.26,skill:.86,risk:.52,error:.18}][this.difficulty]||{reaction:1,skill:.48,risk:.25,error:1};}
+  reset(){this.celebration=null;this.history=[];this.periodPending=false;this.skillActive=null;this.advantage=null;this.score=[0,0];this.scorers=[];this.halfDone=false;this.left=300;this.ended=false;this.stats={shots:[0,0],shotsOnTarget:[0,0],passes:[0,0],passesCompleted:[0,0],saves:[0,0],steals:[0,0],slides:[0,0],fouls:[0,0],possTime:[0,0]};this.pStats={};this.matchYellows=new Map();this.autoPlayer=false;this.t=0;this.rfUsedSuperSub=new Set();this.rfLastLostAt=[-99,-99];this.rfStall=null;this.rfAntiStall=false;this.rfStallHelper=null;this.kickoff(0);}
   ensurePStat(p){if(!p||p.id==null)return null;const k=p.id;if(!this.pStats)this.pStats={};if(!this.pStats[k])this.pStats[k]={id:p.id,team:p.team,role:p.role,rfRole:p.rfRole||'',rfId:p.rf?.id??null,name:p.rf?.d?.[0]||('#'+(p.role+1)),build:p.rfBuild||null,goals:0,assists:0,shots:0,passes:0,passAttempts:0,keyPasses:0,xg:0,xa:0,steals:0,interceptions:0,clearances:0,duelsWon:0,saves:0,fouls:0,yellows:0,reds:0,clutch:0,errorsToGoal:0,touches:0};const st=this.pStats[k];if(p.rf?.d?.[0])st.name=p.rf.d[0];if(p.rf?.id!=null)st.rfId=p.rf.id;if(p.rfBuild)st.build=p.rfBuild;if(p.rfRole)st.rfRole=p.rfRole;if(p.role!=null)st.role=p.role;return st;}
   addPStat(p,key,n=1){const st=this.ensurePStat(p);if(st)st[key]=(st[key]||0)+n;}
   rfActivateSuperSub(p){if(!p||!rfSkill(p,'Super Sub'))return false;this.rfUsedSuperSub??=new Set();const key=p.rfNetKey??p.rf?.id??p.id;if(this.rfUsedSuperSub.has(key))return false;this.rfUsedSuperSub.add(key);p.rfSuperSubActive=true;rfSkillFlash(p,'Super Sub');return true;}
@@ -249,8 +249,11 @@ class Match{
   steal(p,target){p.anim="steal";p.animTime=Math.max(p.animTime||0,.38);this.stats.steals??=[0,0];this.stats.steals[p.team]++;this.addPStat(p,'steals',1);this.addPStat(p,'duelsWon',1);this.rfLastError={p:target,team:target.team,at:this.t};this.rfLastLostAt??=[-99,-99];this.rfLastLostAt[target.team]=this.t;this.give(p);this.guard=1.25;target.delay=1.65;target.retreat=.8;target.animTime=0;let f=direction(p.x-target.x,p.z-target.z);if(distance(p,target)<.05)f=[1-p.team*2,0];p.escape={x:p.x+f[0]*3,z:p.z+f[1]*3,left:.75};p.fx=f[0];p.fz=f[1];p.delay=1.15;this.event("steal");}
   tackleReach(p,target,slide=false){
     const b=this.ball,dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);
-    if(b.y>.32||distance(p,target)>(slide?1.12:.94)*rfSigReach(p)||d>(slide?.96:.74)*rfSigReach(p))return false;
-    return d<.25||(dx*p.fx+dz*p.fz)/d>(slide?.35:.05);
+    const stallAtk=p.team&&this.rfAntiStall&&target?.team===0;
+    const maxP=(stallAtk?1.32:slide?1.12:.94)*rfSigReach(p);
+    const maxB=(stallAtk?1.45:slide?.96:.74)*rfSigReach(p);
+    if(b.y>.32||distance(p,target)>maxP||d>maxB)return false;
+    return stallAtk||d<.25||(dx*p.fx+dz*p.fz)/d>(slide?.35:.05);
   }
   defend(p,manual,slide=false,support=false){if(!p.rfBikeHit&&p.animTime>0&&["bicycle","bikeRecover"].includes(p.anim))return;if(p.fallLeft>0||p.fakeStun>0||(p.rfWrongFoot||0)>0)return;if(p.slide>0||p.rfPoke||p.delay>0||p.retreat>0||(!slide&&this.guard>0)||this.setpiece||!this.owner||this.owner.team===p.team)return;let target=this.owner,d=distance(p,target);if(slide){this.stats.slides??=[0,0];this.stats.slides[p.team]++;const strong=rfSkill(p,"Strong Slide"),k=clamp((ability(p,"sliding_tackle")-40)/90,0,1),lead=clamp((distance(p,this.ball)-.65)/(8+(strong?3:0)),0,.28);let f=direction(this.ball.x+target.fx*target.speed*lead-p.x,this.ball.z+target.fz*target.speed*lead-p.z);p.rfSlideStart=this.t;p.rfSlideTarget=target;p.slideDir=f;p.fx=f[0];p.fz=f[1];p.anim='slide';p.animTime=.78;p.slide=.72*(rfSkill(p,"Strong Slide")?1.30:1);p.delay=clamp(1.35-.55*factor(p,"sliding_tackle"),.65,1.2);p.slideHit=false;if(rfSkill(p,"Strong Slide"))rfSkillFlash(p,"Strong Slide");return;}if(this.guard>0||!this.tackleReach(p,target))return;const toBall=direction(this.ball.x-p.x,this.ball.z-p.z);p.fx=toBall[0];p.fz=toBall[1];p.anim='steal';p.animTime=.42;const tmOn=rfSkill(p,"Tackling Machine");if(tmOn&&this.t>=(p.rfTmFlashAt||0)){p.rfTmFlashAt=this.t+4;rfSkillFlash(p,"Tackling Machine");}p.delay=(rfSig(p,"Clean Tackler")?.52:.62)*(tmOn?.68:1);p.rfPoke={target,manual,support,left:.42,contactAt:tmOn?.22:.26,hit:false};}
   foul(p,q,reason){
@@ -297,11 +300,11 @@ class Match{
     this.marks=new Map();const own=this.owner;if(!own)return;
     const team=1-own.team, ch=chasers[team], targets=this.eligible().filter(q=>q.team!==team&&q.role&&q!==own), used=new Set();
     if(ch&&ch.role)this.marks.set(ch.id,own);
-    const awareness=p=>clamp((ability(p,'defensive_awareness')-40)/70+(p.team?this.difficulty*.10:0),0,1);
+    const awareness=p=>clamp((ability(p,'defensive_awareness')-40)/70+(p.team?(this.difficulty===3?.42:this.difficulty*.10):0),0,1);
     if(own){for(const tmP of this.eligible().filter(q=>q.team===team&&q.role&&rfSkill(q,'Tackling Machine')&&(this.demo||q!==this.active))){const justLost=(this.t-(this.rfLastLostAt?.[team]??-99))<4.5;const oppAdv=own.x*(1-team*2)<4;if((justLost||oppAdv)&&distance(tmP,own)<(justLost?9.5:6.5)){const tv=rfTacklingMachineVal(tmP);if(this.t>=(tmP.rfTmFlashAt||0)){tmP.rfTmFlashAt=this.t+4.5;rfSkillFlash(tmP,'Tackling Machine');}this.move(tmP,own.x,own.z,(6.6+2.2*tv),0.016);if(distance(tmP,own)<1.35*rfSigReach(tmP)&&tmP.delay<=0&&!tmP.rfPoke)this.defend(tmP,false,false,false);}}}
     const defenders=this.eligible().filter(p=>p.team===team&&p.role&&p!==ch&&(this.demo||p!==this.active)).sort((a,b)=>awareness(b)-awareness(a));
     for(const p of defenders){const k=awareness(p);if(k<.12)continue;
-      if(this.t>=(p.rfMarkDecisionAt||0)){p.rfMarkDecisionAt=this.t+1.4;p.rfMarkEnabled=Math.random()<Math.pow(k,.8);p.rfMarkDuplicate=k<.43&&(!p.team||this.difficulty<2)&&Math.random()<(.43-k)*.85;}
+      if(this.t>=(p.rfMarkDecisionAt||0)){p.rfMarkDecisionAt=this.t+(p.team&&this.difficulty===3?.9:1.4);p.rfMarkEnabled=Math.random()<Math.pow(k,.8);p.rfMarkDuplicate=k<.43&&(!p.team||this.difficulty<2)&&Math.random()<(.43-k)*.85;}
       if(!p.rfMarkEnabled)continue;
       const pool=p.rfMarkDuplicate?targets:targets.filter(q=>!used.has(q.id));let best=null,cost=Infinity;
       for(const q of pool){
@@ -332,7 +335,7 @@ class Match{
       const lead={x:clamp(q.x+s*4,-19,19),z:q.z};if(advance>0&&space(lead)>2.7&&lane(lead)>1.2&&range>6)offer(v+1.1,()=>this.pass(p,true,direction(q.x-p.x,q.z-p.z),clamp((d+3)/24,.22,.8),false));}
     if(p.role&&range<15&&Math.abs(p.z)<9){for(const z of [-1.85,-.8,.8,1.85]){const q={x:21*s,z},l=lane(q,true),face=facing(q);if(l<.75||face<-.25)continue;const ghShot=(p.rfActiveStyle==='Goal Hunter'&&range<11?1.2:0);const v=10.8+ghShot-range*.43+Math.min(l,3)*.85+Math.min(2.5,Math.abs(z-(gk?.z||0)))*.65+face*1.3-Math.max(0,2-pressure)*1.6+(ability(p,'finishing')-75)*.045;offer(v,()=>this.shoot(p,clamp(.24+range*.035,.24,.76),z/2.65,false,range>9,direction(q.x-p.x,z-p.z)));}}
     if(p.role){for(const dz of [-4,-2,0,2,4]){const q={x:clamp(p.x+s*3,-19.8,19.8),z:clamp(p.z+dz,-10,10)},free=space(q);if(free<1.2)continue;offer(3.1+Math.min(free,6)*.8+facing(q)*.6+(range>10?1:0)-(pressure<1.8?2:0),()=>this.move(p,q.x,q.z,6.5,dt));}}
-    if(!best)return false;p.think=(.24+Math.random()*.18)*(1.5-k);best();return true;
+    if(!best)return false;p.think=this.difficulty===3?(.14+Math.random()*.12):(.24+Math.random()*.18)*(1.5-k);best();return true;
   }
   ai(p,dt,chaser,receiver){
     const ball=this.ball,s=p.team?-1:1,own=this.owner,attacking=own&&own.team===p.team;
@@ -365,21 +368,22 @@ class Match{
       if(!own&&!ball.shot&&this.last&&this.last.team!==p.team&&ball.airPass&&ball.rfCross&&rfSkill(p,"Long Handling")){const hS=clamp((ability(p,"gk_handling")-40)/90,0,1),jS=clamp((ability(p,"jumping")-40)/90,0,1),pS=clamp((ability(p,"sprint_speed")-40)/90,0,1),q=this.intercept(p);if(rfIsDefGK(p)){if((ball.x*s<-11.5&&Math.abs(ball.z)<9.0)||(q.x*s<=-17.35&&Math.abs(q.z)<=7.7)){const lhTx=clamp(q.x*s,-20.2,-17.35)*s,lhTz=clamp(q.z,-5.5,5.5);this.move(p,lhTx,lhTz,7.4+1.8*pS,dt);const f=direction(ball.x-p.x,ball.z-p.z);if(!(p.anim==="dive"&&p.animTime>0)){p.fx=f[0];p.fz=f[1];}if(distance(p,ball)<1.85+.45*hS&&ball.y<2.65+.55*jS&&ball.x*s<=-13.7&&Math.abs(ball.z)<=7.7){rfSkillFlash(p,"Long Handling");if(Math.random()<.55+.38*hS){this.give(p);if(this.owner===p){p.holding=true;p.anim="catch";p.animTime=.65;p.rfReboundAt=null;this.stats.saves[p.team]++;this.addPStat(p,"saves",1);this.setRestart(p,"THỦ MÔN PHÁT BÓNG");}return;}p.anim="airCatch";p.animTime=.64;this.last=p;this.lastKick=this.t;Object.assign(ball,{vx:s*(7.5+3.0*hS),vz:(ball.z>=0?1:-1)*(4.0+2.5*hS),vy:2.4,shot:false,airPass:false,rfCross:false});this.stats.saves[p.team]++;this.addPStat(p,"saves",1);this.addPStat(p,"clearances",1);this.event("rfSave");return;}return;}}else if(rfIsOffGK(p)){if((ball.x*s<-8.5&&Math.abs(ball.z)<9.5)||(q.x*s<=-12.5&&Math.abs(q.z)<=8.2)){const lhTx=clamp(q.x*s,-20.2,-9.5)*s,lhTz=clamp(q.z,-8.2,8.2);this.move(p,lhTx,lhTz,8.2+2.0*pS,dt);const f=direction(ball.x-p.x,ball.z-p.z);if(!(p.anim==="dive"&&p.animTime>0)){p.fx=f[0];p.fz=f[1];}if(distance(p,ball)<1.95+.45*hS&&ball.y<2.55+.55*jS){const inBox=p.x*s<=-13.7&&Math.abs(p.z)<=7.7&&ball.x*s<=-13.7&&Math.abs(ball.z)<=7.7;rfSkillFlash(p,"Long Handling");if(inBox){if(Math.random()<.42+.45*hS){this.give(p);if(this.owner===p){p.holding=true;p.anim="catch";p.animTime=.65;p.rfReboundAt=null;this.stats.saves[p.team]++;this.addPStat(p,"saves",1);this.setRestart(p,"THỦ MÔN PHÁT BÓNG");}return;}p.anim="airCatch";p.animTime=.64;this.last=p;this.lastKick=this.t;Object.assign(ball,{vx:s*(8.5+3.5*hS),vz:(ball.z>=0?1:-1)*(4.5+2.5*hS),vy:2.6,shot:false,airPass:false,rfCross:false});this.stats.saves[p.team]++;this.addPStat(p,"saves",1);this.addPStat(p,"clearances",1);this.event("rfSave");return;}p.anim="header";p.animTime=.45;this.last=p;this.lastKick=this.t;Object.assign(ball,{vx:s*(9.0+3.0*hS),vz:(ball.z>=0?1:-1)*(3.5+2.5*hS),vy:3.1,shot:false,airPass:false,rfCross:false});this.addPStat(p,"clearances",1);this.event("header",.8);return;}return;}}}
       if(!own&&p.rfActiveStyle!=="Defensive GK"&&ball.x*s<-13.7&&Math.abs(ball.z)<7.7&&ball.y<1.1){const q=this.intercept(p),gap=distance(p,q),opp=Math.min(...this.eligible().filter(o=>o.team!==p.team).map(o=>distance(o,q)));if(q.x*s<-13.7&&Math.abs(q.z)<7.7&&gap<5&&gap+1.2<opp){this.move(p,q.x,q.z,7.6,dt);const f=direction(ball.x-p.x,ball.z-p.z);if(distance(p,ball)<1.5){if(!(p.anim==='dive'&&p.animTime>0)){p.fx=f[0];p.fz=f[1];}if(p.animTime<=0&&this.t>=(p.nextDiveAt||0)&&this.last?.team!==p.team){gkStart(p,ball.y<=.55&&ball.vy<=1.5,ball.z-p.z,this.t,ball.y);}}return;}}
       const threat=ball.x*s<-5&&!attacking;tx=-s*(p.rfActiveStyle==='Defensive GK'?20:19.1);tz=threat?clamp(ball.z*.28,-1.65,1.65):0;const gap=Math.hypot(tx-p.x,tz-p.z);if(gap<(threat?.45:.85)){p.speed=0;rfGKFace(p,ball,dt);return;}speed=(p.x*s>-18.6||Math.abs(p.z)>2.0)?11.5:threat?5.6:4.8;
-    }else if(!own&&ball.airPass&&this.rfAerialTarget?.p===p&&this.rfAerialTarget.kick===this.lastKick){tx=this.rfAerialTarget.x;tz=this.rfAerialTarget.z;speed=8.8;}else if((!own&&receiver&&receiver.team===p.team?p===receiver:!attacking&&p===chaser)){
-      const lead=p.team?.10+this.difficulty*.04:.10;if(own&&own.team!==p.team&&p.role){
+    }else if(!own&&ball.airPass&&this.rfAerialTarget?.p===p&&this.rfAerialTarget.kick===this.lastKick){tx=this.rfAerialTarget.x;tz=this.rfAerialTarget.z;speed=8.8;}else if(p.team&&this.rfAntiStall&&own&&own.team===0&&p===this.rfStallHelper){const trap=direction(-own.x,-own.z);tx=clamp(own.x+trap[0]*1.15,-20.2,20.2);tz=clamp(own.z+trap[1]*1.15,-11.2,11.2);speed=this.difficulty===3?8.8:8.0;p.rfJockey=false;this.move(p,tx,tz,speed,dt);if(distance(p,own)<1.35*rfSigReach(p)&&!p.delay&&!p.rfPoke)this.defend(p,false);return;}else if((!own&&receiver&&receiver.team===p.team?p===receiver:!attacking&&p===chaser)){
+      const lead=p.team?(this.difficulty===3?.25:.10+this.difficulty*.04):.10;if(own&&own.team!==p.team&&p.role){
         const dOwn=distance(p,own),s=1-2*p.team,gx=-21*s,gf=direction(gx-own.x,-own.z);
         const tmOn=rfSkill(p,'Tackling Machine');
         // Human-like defender reaction delay & cut overshoot (prevents instant glue-tracking)
         const defQ=clamp(((ability(p,'defensive_awareness')+ability(p,'agility'))/2-40)/90,0,1);
-        const reactGap=clamp(.28-.14*defQ-(p.team?this.difficulty*.025:0),.10,.30);
+        const reactGap=clamp(.28-.14*defQ-(p.team?(this.difficulty===3?.11:this.difficulty*.025):0),.07,.30);
         if(!p.rfTrack||p.rfTrack.id!==own.id){p.rfTrack={id:own.id,x:own.x,z:own.z,fx:own.fx,fz:own.fz,spd:own.speed||0,at:this.t};}
         const dot=p.rfTrack.fx*own.fx+p.rfTrack.fz*own.fz;
         const cut=dot<.58&&(own.speed||0)>1.6;
         if(cut&&this.t>=p.rfTrack.at){p.rfTrack.at=this.t+reactGap+(p.rfTrack.cutExtra||.10);p.rfTrack.cutExtra=0;}
         else if(this.t>=p.rfTrack.at){p.rfTrack.x=own.x;p.rfTrack.z=own.z;p.rfTrack.fx=own.fx;p.rfTrack.fz=own.fz;p.rfTrack.spd=own.speed||0;p.rfTrack.at=this.t+reactGap*.65;p.rfTrack.cutExtra=.10;}
         const tk=p.rfTrack;
-        if(!tmOn&&dOwn>1.35&&dOwn<3.8&&own.fx*s<0.25){tx=clamp(tk.x+gf[0]*1.55,-20,20);tz=clamp(tk.z+gf[1]*1.55,-11,11);speed=clamp((tk.spd||2)*0.90,2.2,5.0);p.rfJockey=true;}
-        else{const q={x:tk.x+tk.fx*tk.spd*lead,z:tk.z+tk.fz*tk.spd*lead};tx=q.x;tz=q.z;speed=tmOn?8.6:6.4+2.1*this.rfAggression(p);if(this.t<tk.at-reactGap*.4)speed*=.86;p.rfJockey=false;}
+        const stallPress=p.team&&this.rfAntiStall&&own.team===0;
+        if(!stallPress&&!tmOn&&dOwn>1.35&&dOwn<3.8&&own.fx*s<0.25&&(own.speed||0)>=1.3){tx=clamp(tk.x+gf[0]*1.55,-20,20);tz=clamp(tk.z+gf[1]*1.55,-11,11);speed=clamp((tk.spd||2)*0.90,2.2,5.0);p.rfJockey=true;}
+        else{const q=stallPress?{x:ball.x,z:ball.z}:{x:tk.x+tk.fx*tk.spd*lead,z:tk.z+tk.fz*tk.spd*lead};tx=q.x;tz=q.z;speed=stallPress?(7.8+2.0*this.rfAggression(p)):(tmOn?8.6:6.4+2.1*this.rfAggression(p));if(p.team&&this.difficulty===3)speed=Math.max(speed,stallPress?8.6:7.4);if(!stallPress&&this.t<tk.at-reactGap*.4)speed*=.86;p.rfJockey=false;}
       }else{const q=own?{x:own.x+own.fx*own.speed*lead,z:own.z+own.fz*own.speed*lead}:this.intercept(p);tx=q.x;tz=q.z;speed=own?6.6+2.2*this.rfAggression(p):8.8;p.rfJockey=false;}
     }else{let role=p.role;
       if(p.rfForm!==undefined){const q=this.styleTarget(p,!!(attacking||!own&&this.last?.team===p.team),this.tactical(p,!!(attacking||!own&&this.last?.team===p.team)));const mark=this.marks?.get(p.id);if(own&&own.team!==p.team&&p.rfActiveStyle==='Flexible Back'&&p.x*s>own.x*s-2){q.x=clamp(own.x*s-5,-19,-5)*s;q.z=clamp(own.z*.45,-6,6);}else if(own&&own.team!==p.team&&mark){const k=clamp((ability(p,'defensive_awareness')-40)/70,0,1);
@@ -401,7 +405,7 @@ class Match{
             if(ad.center/tot>.52&&p.rfRole==='FIXO')q.x=clamp(q.x+1.3*ak*s,-19,19);
           }
         }
-        if(p.team&&this.difficulty>=2&&own&&own.team!==p.team&&mark){const k=this.difficulty/3,goal={x:-21*s,z:0};const threat=mark.x*s<-7;const anchor=threat?goal:own;const f=direction(anchor.x-mark.x,anchor.z-mark.z);q.x=q.x*(1-.20*k)+(mark.x+f[0]*1.8)*.20*k;q.z=q.z*(1-.20*k)+(mark.z+f[1]*1.8)*.20*k;}
+        if(p.team&&this.difficulty>=2&&own&&own.team!==p.team&&mark){const k=this.difficulty/3,mw=(this.difficulty===3?.28:.20)*k,goal={x:-21*s,z:0};const threat=mark.x*s<-7;const anchor=threat?goal:own;const f=direction(anchor.x-mark.x,anchor.z-mark.z);q.x=q.x*(1-mw)+(mark.x+f[0]*1.8)*mw;q.z=q.z*(1-mw)+(mark.z+f[1]*1.8)*mw;}
         const gap=distance(p,q), forward=(q.x-p.x)*s, ownSpeed=own?.speed||0;
         const defensive=own&&own.team!==p.team, cover=this.eligible().filter(o=>o!==p&&o.team===p.team&&o.role&&o.x*s<own?.x*s-1).length;
         const urgentAttack=attacking&&gap>2.2&&forward>1.2&&ownSpeed>5.5;
@@ -439,7 +443,7 @@ class Match{
   }
   separate(){
     const ps=this.eligible();
-    for(let pass=0;pass<18;pass++){
+    for(let pass=0;pass<10;pass++){
       let worst=0;
       for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
         let a=ps[i],b=ps[j],dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);
@@ -449,8 +453,8 @@ class Match{
         const pwr=q=>clamp((ability(q,"strength")+ability(q,"balance"))/2,40,130);
         const pa=pwr(a),pb=pwr(b);
         let shareA=pb/(pa+pb),shareB=pa/(pa+pb);
-        if(a===this.owner&&a.rfShielding&&b.team!==a.team){const res=clamp(.12+(100-pa)*.0012,.08,.24);shareA=res;shareB=1-res;}
-        else if(b===this.owner&&b.rfShielding&&a.team!==b.team){const res=clamp(.12+(100-pb)*.0012,.08,.24);shareB=res;shareA=1-res;}
+        if(a===this.owner&&a.rfShielding&&b.team!==a.team&&!(a.team===0&&this.rfAntiStall)){const res=clamp(.12+(100-pa)*.0012,.08,.24);shareA=res;shareB=1-res;}
+        else if(b===this.owner&&b.rfShielding&&a.team!==b.team&&!(b.team===0&&this.rfAntiStall)){const res=clamp(.12+(100-pb)*.0012,.08,.24);shareB=res;shareA=1-res;}
         const push=gap*1.04;
         a.x=clamp(a.x+dx*push*shareA,-20.55,20.55);a.z=clamp(a.z+dz*push*shareA,-11.55,11.55);
         b.x=clamp(b.x-dx*push*shareB,-20.55,20.55);b.z=clamp(b.z-dz*push*shareB,-11.55,11.55);
@@ -472,6 +476,7 @@ class Match{
   rfAggression(p){return clamp(((p.attr?.aggressive??80)-40)/90,0,1);}
   rfPressEligible(p,own,dt){
     if(!own||own.team===p.team){p.rfPursuit=null;return true;}
+    if(p.team&&this.rfAntiStall&&own.team===0){if(p.rfPursuit){p.rfPursuit.until=0;p.rfPursuit.lost=0;}return true;}
     const a=this.rfAggression(p),d=distance(p,own);let r=p.rfPursuit;
     if(!r||r.owner!==own){r=p.rfPursuit={owner:own,gap:d,lost:0,until:0,engaged:false};}
     if(d<2.5){r.until=0;r.lost=0;}
@@ -510,7 +515,7 @@ class Match{
         const fwdDot=(dx*own.fx+dz*own.fz)/d;
         const sideCross=own.fx*dz-own.fz*dx;
         const _ownManualDrag=own===this.active&&!this.demo&&!this.autoPlayer&&Math.hypot(input?.x||0,input?.z||0)>.08;
-        if((own.speed||0)<.55&&d<1.55&&!_ownManualDrag){
+        if((own.speed||0)<.55&&d<1.55&&!_ownManualDrag&&!(own.team===0&&this.rfAntiStall)){
           own.rfShielding=true;own.rfShieldArm=2;
           if(d>.35){const away=direction(own.x-nearDef.x,own.z-nearDef.z);if(Math.hypot(away[0],away[1])>.01&&rfTurnAngle([own.fx,own.fz],away)>.22)rfTurnStep(own,away,dt*.14);}
         }else if(fwdDot<-.2){own.rfShieldArm=2;}
@@ -550,13 +555,16 @@ class Match{
       const target=this.owner;
       // Only resolve steal when the lunging foot actually touches the ball
       if(!pk.hit&&pk.left<=pk.contactAt&&pk.left>=.03){
-        if(target&&target.team!==p.team&&b.y<.32&&footDist<.38*rfSigReach(p)){
+        const stallAtk=p.team&&this.rfAntiStall&&target?.team===0;
+        const hitReach=stallAtk?.88*rfSigReach(p):.38*rfSigReach(p);
+        const bodyReach=stallAtk&&target&&distance(p,target)<1.28*rfSigReach(p);
+        if(target&&target.team!==p.team&&b.y<.32&&(footDist<hitReach||bodyReach)){
           pk.hit=true;
           const defScore=.45*ability(p,"interceptions")+.35*ability(p,"defensive_awareness")+.20*ability(p,"strength");
           const ctrlScore=.40*ability(target,"ball_control")+.35*ability(target,"dribbling")+.25*ability(target,"balance");
-          const shield=target.rfShielding?clamp(1.16+(ability(target,"strength")+ability(target,"balance")-130)*.0018,1.10,1.32):target.rfShieldArm===2?1.16:target.rfShieldArm?1.08:1;
-          const baseProb=clamp(.52+(defScore-ctrlScore*shield)/95,.16,.88)*rfSigDuel(p,target);
-          const winProb=pk.support?baseProb*.78:pk.manual?baseProb:baseProb*(p.team?clamp(.65+.35*this.bot.skill,.5,1.1):.85);
+          const shield=stallAtk?1:target.rfShielding?clamp(1.16+(ability(target,"strength")+ability(target,"balance")-130)*.0018,1.10,1.32):target.rfShieldArm===2?1.16:target.rfShieldArm?1.08:1;
+          const baseProb=stallAtk?.94:clamp(.52+(defScore-ctrlScore*shield)/95,.16,.88)*rfSigDuel(p,target);
+          const winProb=stallAtk?.94:pk.support?baseProb*.78:pk.manual?baseProb:baseProb*(p.team?clamp(.65+.35*this.bot.skill,.5,1.1):.85);
           if(Math.random()<winProb){
             this.steal(p,target);
           }else if(Math.random()<.55){
@@ -571,10 +579,26 @@ class Match{
       }
       if(pk.left<=0)p.rfPoke=null;
     }
-    const pool=this.eligible();for(const p of pool)if(p.role)this.rfPressEligible(p,own,dt);
-    const chasers=[0,1].map(team=>pool.filter(p=>p.team===team&&p.role&&(!own||own.team===team||this.t>=(p.rfPursuit?.until||0))).sort((p,q)=>own?distance(p,own)+this.styleChasePenalty(p)-2*this.rfAggression(p)-distance(q,own)-this.styleChasePenalty(q)+2*this.rfAggression(q):this.chaseCost(p)-this.chaseCost(q))[0]);
-    for(const p of pool)if(p.rfPursuit)p.rfPursuit.engaged=own&&own.team!==p.team&&p===chasers[p.team]&&(this.demo||p!==this.active);
-    for(let i=0;i<2;i++)if(!own||own.team===i)chasers[i]??=pool.find(p=>p.team===i)||this.players[i*5];const loose=!own, rec=loose?this.receiver:null;
+    const pool=this.eligible();
+    // Anti-stall / anti-AFK detection when user holds ball in own half/corners or idles/circles
+    if(own&&own.team===0&&!this.setpiece&&!this.celebration&&!this.demo){
+      const st=this.rfStall||(this.rfStall={time:0,cornerTime:0,ax:own.x,az:own.z});
+      const inOwnCorner=own.x<-10.5&&Math.abs(own.z)>5.5;
+      const inOwnBack=own.x<-7.5;
+      const idle=(own.speed||0)<1.2;
+      const distAnchor=Math.hypot(own.x-st.ax,own.z-st.az);
+      const circling=distAnchor<3.8;
+      if(!circling||own.x>=-6){st.ax=own.x;st.az=own.z;}
+      if(inOwnCorner)st.cornerTime=Math.min(5,st.cornerTime+dt);else st.cornerTime=Math.max(0,st.cornerTime-dt*1.8);
+      if(inOwnCorner||inOwnBack||idle||circling)st.time=Math.min(6,st.time+dt);else st.time=Math.max(0,st.time-dt*2.2);
+      const isMaster=this.difficulty===3;
+      this.rfAntiStall=st.cornerTime>=(isMaster?.55:.70)||st.time>=(isMaster?1.0:1.4);
+    }else{if(this.rfStall){this.rfStall.time=0;this.rfStall.cornerTime=0;}this.rfAntiStall=false;this.rfStallHelper=null;}
+    for(const p of pool)if(p.role)this.rfPressEligible(p,own,dt);
+    const chasers=[0,1].map(team=>pool.filter(p=>p.team===team&&p.role&&(!own||own.team===team||(team===1&&this.rfAntiStall)||this.t>=(p.rfPursuit?.until||0))).sort((p,q)=>own?distance(p,own)+this.styleChasePenalty(p)-2*this.rfAggression(p)-distance(q,own)-this.styleChasePenalty(q)+2*this.rfAggression(q):this.chaseCost(p)-this.chaseCost(q))[0]);
+    for(let i=0;i<2;i++)if(!chasers[i]){const fb=pool.filter(p=>p.team===i&&p.role).sort((a,b)=>(own?distance(a,own)-distance(b,own):this.chaseCost(a)-this.chaseCost(b)))[0];chasers[i]=fb||pool.find(p=>p.team===i)||this.players[i*5];}
+    this.rfStallHelper=this.rfAntiStall&&own&&own.team===0?pool.filter(p=>p.team===1&&p.role&&p!==chasers[1]).sort((a,b)=>distance(a,own)-distance(b,own))[0]||null:null;
+    for(const p of pool)if(p.rfPursuit)p.rfPursuit.engaged=own&&own.team!==p.team&&p===chasers[p.team]&&(this.demo||p!==this.active);const loose=!own, rec=loose?this.receiver:null;
     if(own&&own.team===1&&this.t>=this.switchAt&&distance(this.active,own)>8&&chasers[0]&&distance(chasers[0],own)+3<distance(this.active,own)&&!(this.active.slide>0)){this.active=chasers[0];this.switchAt=this.t+2.5;}
     if(!own&&!rec&&this.t>=this.switchAt&&distance(this.active,b)>3.5&&distance(chasers[0],b)+1.2<distance(this.active,b)){this.active=chasers[0];this.switchAt=this.t+2.5;}
     const helper=input.support&&!this.demo?this.supportPlayer():null;
