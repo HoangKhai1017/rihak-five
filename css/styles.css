@@ -696,3 +696,11 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 #rf .rfQsItem.sel{border-color:#ff6ea8;background:rgba(255,110,168,.16)}
 #rf .rfQsCheck{position:absolute;top:6px;left:6px;z-index:4;width:20px;height:20px;border-radius:50%;background:#ff6ea8;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #rf .rfQsInfoBtn{position:absolute;top:6px;right:6px;z-index:4;width:20px;height:20px;border-radius:50%;border:1px solid #fff6;background:#111c;color:#fff;font-size:11px;font-weight:900;line-height:1;padding:0;cursor:pointer}
+
+/* --- CARD LOCK (v3.5.95) --- */
+#rf .rfQsItem.locked{cursor:not-allowed;opacity:.68}
+#rf .rfQsItem.locked .rfcard{filter:brightness(.42) grayscale(.35)}
+#rf .rfQsItem.locked small{color:#ffd27d;font-weight:700}
+#rf .rfQsLock{position:absolute;top:6px;left:6px;z-index:4;width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.9);border:1px solid #ffcf70;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#rf .rfLockBtn{background:#2d2416!important;border:1px solid #ffcf70!important;color:#ffe6b0!important}
+#rf .rfLockBtn.isLocked{background:#1b3324!important;border:1px solid #6fe39c!important;color:#d6ffe6!important}
