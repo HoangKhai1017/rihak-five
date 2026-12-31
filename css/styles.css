@@ -726,3 +726,7 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 
 #rf .boxpanel.epicbox.ny27Box{background:url("../assets/showtime_2_3_banner.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
 #rf .boxpanel.epicbox.ny27Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+
+#rf .rfFormArrow{position:absolute;left:calc(100% + 1px);bottom:10%;margin-left:0;width:clamp(13px,1.8vw,18px);height:clamp(13px,1.8vw,18px);object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.78))}
+#rf .squadcards .rfFormArrow{left:auto;right:3px;bottom:4px;width:clamp(13px,1.7vw,17px);height:clamp(13px,1.7vw,17px);z-index:8;filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 3px rgba(0,0,0,.85))}
+#rf .rfEnemyBenchCard{position:relative;display:inline-flex;align-items:center}
