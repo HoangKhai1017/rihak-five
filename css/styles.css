@@ -501,7 +501,7 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 #rf .rfDetailPane .upgradepage{padding:0 2px!important;}
 
 /* rf-v3541-expack */
-#rf .rfExShopGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;align-items:stretch}
+#rf .rfExShopGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8vw;align-items:stretch}
 #rf .rfExPackCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh}
 #rf .rfExPackImg{height:min(36vh,230px);width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
 #rf .rfExPackDetail{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,32px);height:100%;padding:1vh 2vw}
@@ -646,11 +646,19 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 #rf .boxpanel.epicbox.xm26Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
 #rf .boxpanel.epicbox.fb1Box{background:url("../assets/bg_flashback_vol1.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
 #rf .boxpanel.epicbox.fb1Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+#rf .boxpanel.epicbox.des1Box{background:url("../assets/epic_2_banner.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#rf .boxpanel.epicbox.des1Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
 .rfcard:not(.standard):not(.highlight)::before{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background-image:linear-gradient(135deg,rgba(255,255,255,0) 41%,rgba(255,255,255,.26) 47%,rgba(255,255,255,.46) 50%,rgba(255,255,255,.26) 53%,rgba(255,255,255,0) 59%);background-size:280% 280%;background-repeat:no-repeat;background-position:-20% -20%;animation:rfCardSheen 3.6s ease-in-out infinite;mix-blend-mode:screen;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .rfcard.epic.flashback::before{-webkit-mask-image:url("../assets/frame_flashback.webp");mask-image:url("../assets/frame_flashback.webp")}
 .rfcard.epic.christmas::before{-webkit-mask-image:url("../assets/christmas2026_card.webp");mask-image:url("../assets/christmas2026_card.webp")}
 .rfcard.epic.bigtime::before{-webkit-mask-image:url("../assets/img_021.webp");mask-image:url("../assets/img_021.webp")}
 .rfcard.epic.showtime::before{-webkit-mask-image:url("../assets/img_018.webp");mask-image:url("../assets/img_018.webp")}
+.rfcard.epic.showtime2{background-image:url("../assets/showtime_2_card.webp")!important;color:white!important}
+.rfcard.epic.showtime2::before{-webkit-mask-image:url("../assets/showtime_2_card.webp");mask-image:url("../assets/showtime_2_card.webp")}
+.rfcard.epic.showtime3{background-image:url("../assets/showtime_3_card.webp")!important;color:white!important}
+.rfcard.epic.showtime3::before{-webkit-mask-image:url("../assets/showtime_3_card.webp");mask-image:url("../assets/showtime_3_card.webp")}
+.rfcard.epic.epic2{background-image:url("../assets/epic_2_card.webp")!important;color:white!important}
+.rfcard.epic.epic2::before{-webkit-mask-image:url("../assets/epic_2_card.webp");mask-image:url("../assets/epic_2_card.webp")}
 .rfcard.epic:not(.bigtime):not(.showtime):not(.flashback):not(.christmas)::before{-webkit-mask-image:url("../assets/img_005.webp");mask-image:url("../assets/img_005.webp")}
 .rfcard.trending.potwcard.outstanding::before{-webkit-mask-image:url("../assets/out_card.webp");mask-image:url("../assets/out_card.webp")}
 .rfcard.trending.potwcard:not(.outstanding)::before{-webkit-mask-image:url("../assets/img_007.webp");mask-image:url("../assets/img_007.webp")}
@@ -704,3 +712,17 @@ button.primary,.btn.primary{color:#fff;text-shadow:0 1px 2px rgba(10,10,14,.55)}
 #rf .rfQsLock{position:absolute;top:6px;left:6px;z-index:4;width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.9);border:1px solid #ffcf70;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #rf .rfLockBtn{background:#2d2416!important;border:1px solid #ffcf70!important;color:#ffe6b0!important}
 #rf .rfLockBtn.isLocked{background:#1b3324!important;border:1px solid #6fe39c!important;color:#d6ffe6!important}
+
+
+/* --- TEAM PLAYSTYLE (v3.7.4 native Squad Rail theme, names only) --- */
+#rf .rfTpsWrap{position:absolute;top:2%;right:2%;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+#rf .rfTpsBtn{background:#16161bee!important;border:1.5px solid #d4c6ce!important;color:#fff!important;font-size:clamp(10px,2.1vh,14px)!important;font-weight:900!important;letter-spacing:.04em;padding:clamp(6px,1.2vh,9px) clamp(11px,1.5vw,16px)!important;border-radius:8px!important;white-space:nowrap;display:flex;flex-direction:column;align-items:center;line-height:1.15;gap:2px;box-shadow:0 4px 12px #0007}
+#rf .rfTpsBtn small{font-size:clamp(9px,1.7vh,11px);font-weight:800;color:#ffb8d4;letter-spacing:.02em}
+#rf .rfTpsBtn.active{border-color:#ffb8d4!important;box-shadow:0 0 12px #ffb8d466}
+#rf .rfTpsBtn:disabled{opacity:.9;cursor:default}
+#rf .rfTpsDrop{min-width:min(190px,45vw);background:#16161bf5;border:1.5px solid #d4c6ce;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 26px #000c}
+#rf .rfTpsOpt{width:100%;text-align:center;padding:8px 12px!important;border-radius:8px!important;background:#1f1f27!important;border:1px solid #3c3442!important;color:#f5eff3!important;font-size:clamp(11px,2.1vh,13px)!important;font-weight:800!important;white-space:nowrap!important}
+#rf .rfTpsOpt.active{background:linear-gradient(135deg,#25202b,#1b2a2d)!important;border-color:#8df5f0!important;color:#8df5f0!important;box-shadow:inset 0 0 0 1px #ffb8d455}
+
+#rf .boxpanel.epicbox.ny27Box{background:url("../assets/showtime_2_3_banner.webp") center/cover no-repeat!important;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#rf .boxpanel.epicbox.ny27Box .previewcards .rfcard{filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
